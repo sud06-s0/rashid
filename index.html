@@ -744,13 +744,21 @@ if (typeof module !== 'undefined') module.exports = Calc;
 const UNIT_BN = { pcs: 'পিস', kg: 'কেজি', g: 'গ্রাম', litre: 'লিটার', box: 'বাক্স', dozen: 'ডজন', metre: 'মিটার' };
 const I18N = {
   en: {
+    autoBackup: 'Automatic backup', folderIntro: 'Choose a folder on this device. After every change, Rasid saves the latest data there (rasid-data.json) and keeps one backup file per day for the last {n} days.',
+    folderChoose: 'Choose backup folder', folderOn: 'Saving automatically', folderSavingTo: 'Folder: {n}. Keeps daily backups for {n2} days.', folderLastSave: 'Last saved {d}',
+    folderChange: 'Change folder', folderStop: 'Stop saving to folder', folderStopConfirm: 'Stop saving to this folder? Files already there are not deleted.', folderStopped: 'Folder saving stopped',
+    folderPaused: 'Paused', folderNeedsOk: 'Allow access to your backup folder', folderNeedsOkText: 'The browser needs your OK again to keep saving to "{n}".', folderAllow: 'Allow access',
+    folderResumed: 'Saving to folder again', folderConnected: 'Backups will be saved in "{n}"', folderFailed: 'Could not save to that folder. Try another folder.', folderSetup: 'Back up automatically',
+    folderUnsupported: 'This browser cannot save to a folder (iPhone and Safari). Tap Back up now once a day and keep the file in Files, Google Drive or WhatsApp. The app reminds you each day.',
+    haveBackup: 'Have a backup file?', haveBackupText: 'If your data was lost, restore it from rasid-data.json or a dated Rasid-backup file.', restoreFromFile: 'Restore from backup',
+    restoreConfirmEmpty: 'Restore the backup from {d}? Bills in it: {n}.',
     nav_home: 'Home', nav_new: 'New Bill', nav_bills: 'Bills', nav_items: 'Items', nav_more: 'More', nav_customers: 'Customers', nav_dues: 'Dues', nav_reports: 'Reports', nav_settings: 'Settings',
     mainMenu: 'Main menu', back: 'Back', close: 'Close', ok: 'OK', cancel: 'Cancel', delete: 'Delete', edit: 'Edit', remove: 'Remove', optional: 'optional', change: 'Change', later: 'Later',
     areYouSure: 'Are you sure?', pleaseWait: 'Please wait…', language: 'Language', status: 'Status', date: 'Date', from: 'From', to: 'To', month: 'Month', total: 'Total', amount: 'Amount', item: 'Item',
     newBill: 'New bill', newBillShort: 'New', todaySales: "Today's sales", thisMonth: 'This month', totalDues: 'Total dues', billsCount: '{n} bills', billsCount_one: '1 bill', itemsCount_one: '1 item', billsFound_one: '1 bill   {amt}', noDues: 'No dues',
     recentBills: 'Recent bills', seeAll: 'See all', lowStock: 'Running low', seeItems: 'Items', leftQty: '{q} {u} left', inStock: '{q} in stock', lowShort: 'Low stock',
     noBillsTitle: 'No bills yet', noBillsText: 'Create your first bill. It takes under a minute.', createFirstBill: 'Create your first bill',
-    backupReminder: 'Back up your data', neverBackedUp: 'You have not made a backup yet. Your bills live only on this phone.', lastBackupOn: 'Last backup: {d}', backupNow: 'Back up now',
+    backupReminder: 'Take today’s backup', neverBackedUp: 'You have not made a backup yet. Your bills live only on this phone.', lastBackupOn: 'Last backup: {d}', backupNow: 'Back up now',
     sampleTitle: 'Sample items are loaded', sampleText: '5 sample items and 2 sample customers are here so you can try a bill. Clear them when you add your own.',
     clearSamples: 'Clear sample data', clearSamplesConfirm: 'This removes the sample items and sample customers. Your own items, customers and bills stay.', samplesCleared: 'Sample data cleared', samplesLoaded: 'Sample data added',
     searchBills: 'Search bills', searchBillsPh: 'Customer, bill number or date', f_all: 'All', st_paid: 'Paid', st_due: 'Due', st_cancelled: 'Cancelled', billsFound: '{n} bills   {amt}',
@@ -805,8 +813,8 @@ const I18N = {
     terms: 'Terms and conditions', signature: 'Signature', signHint: 'A photo of your signature on white paper.', startBilling: 'Save and start billing', saveShop: 'Save shop details',
     setupDone: 'Shop is ready', shopSaved: 'Shop details saved', shopProfile: 'Shop profile', noGstin: 'No GSTIN',
     appearance: 'Appearance', theme: 'Theme', themeSystem: 'Auto', themeLight: 'Light', themeDark: 'Dark', billDefaults: 'Bill defaults',
-    backupRestore: 'Backup and restore', backupHint: 'One file with all bills, items, customers, logo and signature. Keep it on Google Drive or WhatsApp it to yourself.',
-    restore: 'Restore', backupDone: 'Backup saved', restoreBadFile: 'This is not a Rasid backup file.', restoreConfirm: 'Replace all data on this phone with the backup from {d} ({n} bills)?', restored: 'Data restored',
+    backupRestore: 'Backup and restore', backupHint: 'One file with all bills, items, customers, logo and signature. Keep it on Google Drive or WhatsApp it to yourself. To get data back, tap Restore and pick that file.',
+    restore: 'Restore', backupDone: 'Backup saved', restoreBadFile: 'This is not a Rasid backup file.', restoreConfirm: 'Replace all data on this device with the backup from {d}? Bills in it: {n}.', restored: 'Data restored. Bills: {n}',
     storagePersisted: 'Storage is protected from automatic clean-up.', storageNotPersisted: 'The browser may clear data if the phone runs low on space. Back up weekly.', storageUsed: '{mb} MB used',
     demoData: 'Sample data', demoDataHint: 'Sample items and customers to try the app.', loadSamples: 'Add sample data',
     dangerZone: 'Erase data', eraseHint: 'Deletes everything on this device. Make a backup first.', eraseAll: 'Erase all data', eraseConfirm: 'Erase all bills, items, customers and shop details from this device? This cannot be undone.', erased: 'All data erased',
@@ -818,13 +826,21 @@ const I18N = {
     errIfsc: 'IFSC is 11 characters, like SBIN0001234.', errAccNo: 'Account number should be 6 to 20 digits.', errStartNo: 'Enter a whole number, 1 or more.', errImage: 'Choose a PNG or JPG image.'
   },
   bn: {
+    autoBackup: 'স্বয়ংক্রিয় ব্যাকআপ', folderIntro: 'এই ডিভাইসে একটি ফোল্ডার বাছুন। প্রতিটি বদলের পর Rasid সেখানে সর্বশেষ ডেটা (rasid-data.json) সেভ করবে, আর শেষ {n} দিনের প্রতিদিনের একটি করে ব্যাকআপ ফাইল রাখবে।',
+    folderChoose: 'ব্যাকআপ ফোল্ডার বাছুন', folderOn: 'নিজে থেকেই সেভ হচ্ছে', folderSavingTo: 'ফোল্ডার: {n}। {n2} দিনের দৈনিক ব্যাকআপ রাখা হয়।', folderLastSave: 'শেষ সেভ {d}',
+    folderChange: 'ফোল্ডার বদলান', folderStop: 'ফোল্ডারে সেভ বন্ধ করুন', folderStopConfirm: 'এই ফোল্ডারে সেভ করা বন্ধ করবেন? সেখানে থাকা ফাইল মুছবে না।', folderStopped: 'ফোল্ডারে সেভ বন্ধ হয়েছে',
+    folderPaused: 'থেমে আছে', folderNeedsOk: 'ব্যাকআপ ফোল্ডারের অনুমতি দিন', folderNeedsOkText: '"{n}" ফোল্ডারে সেভ চালিয়ে যেতে ব্রাউজার আবার আপনার অনুমতি চাইছে।', folderAllow: 'অনুমতি দিন',
+    folderResumed: 'আবার ফোল্ডারে সেভ হচ্ছে', folderConnected: 'ব্যাকআপ "{n}" ফোল্ডারে সেভ হবে', folderFailed: 'ওই ফোল্ডারে সেভ করা গেল না। অন্য ফোল্ডার বাছুন।', folderSetup: 'নিজে থেকে ব্যাকআপ',
+    folderUnsupported: 'এই ব্রাউজার ফোল্ডারে সেভ করতে পারে না (iPhone ও Safari)। দিনে একবার "এখনই ব্যাকআপ নিন" চাপুন আর ফাইলটি Files, Google Drive বা হোয়াটসঅ্যাপে রাখুন। অ্যাপ প্রতিদিন মনে করিয়ে দেবে।',
+    haveBackup: 'ব্যাকআপ ফাইল আছে?', haveBackupText: 'ডেটা হারিয়ে গেলে rasid-data.json বা তারিখ দেওয়া Rasid-backup ফাইল থেকে ফিরিয়ে আনুন।', restoreFromFile: 'ব্যাকআপ থেকে ফেরান',
+    restoreConfirmEmpty: '{d} তারিখের ব্যাকআপ ({n}টি বিল) ফিরিয়ে আনবেন?',
     nav_home: 'হোম', nav_new: 'নতুন বিল', nav_bills: 'বিল', nav_items: 'পণ্য', nav_more: 'আরও', nav_customers: 'ক্রেতা', nav_dues: 'বাকি', nav_reports: 'রিপোর্ট', nav_settings: 'সেটিংস',
     mainMenu: 'প্রধান মেনু', back: 'ফিরে যান', close: 'বন্ধ করুন', ok: 'ঠিক আছে', cancel: 'বাতিল', delete: 'মুছুন', edit: 'বদলান', remove: 'সরান', optional: 'ঐচ্ছিক', change: 'বদলান', later: 'পরে',
     areYouSure: 'আপনি কি নিশ্চিত?', pleaseWait: 'একটু অপেক্ষা করুন…', language: 'ভাষা', status: 'অবস্থা', date: 'তারিখ', from: 'থেকে', to: 'পর্যন্ত', month: 'মাস', total: 'মোট', amount: 'টাকা', item: 'পণ্য',
     newBill: 'নতুন বিল', newBillShort: 'নতুন', todaySales: 'আজকের বিক্রি', thisMonth: 'এই মাসে', totalDues: 'মোট বাকি', billsCount: '{n}টি বিল', noDues: 'কোনো বাকি নেই',
     recentBills: 'সাম্প্রতিক বিল', seeAll: 'সব দেখুন', lowStock: 'স্টক কম', seeItems: 'পণ্য', leftQty: '{q} {u} বাকি', inStock: 'স্টকে {q}', lowShort: 'স্টক কম',
     noBillsTitle: 'এখনও কোনো বিল নেই', noBillsText: 'প্রথম বিলটি তৈরি করুন। এক মিনিটও লাগবে না।', createFirstBill: 'প্রথম বিল তৈরি করুন',
-    backupReminder: 'ডেটার ব্যাকআপ নিন', neverBackedUp: 'এখনও ব্যাকআপ নেওয়া হয়নি। আপনার বিল শুধু এই ফোনেই আছে।', lastBackupOn: 'শেষ ব্যাকআপ: {d}', backupNow: 'এখনই ব্যাকআপ নিন',
+    backupReminder: 'আজকের ব্যাকআপ নিন', neverBackedUp: 'এখনও ব্যাকআপ নেওয়া হয়নি। আপনার বিল শুধু এই ফোনেই আছে।', lastBackupOn: 'শেষ ব্যাকআপ: {d}', backupNow: 'এখনই ব্যাকআপ নিন',
     sampleTitle: 'নমুনা পণ্য দেওয়া আছে', sampleText: 'বিল করে দেখার জন্য ৫টি নমুনা পণ্য ও ২ জন নমুনা ক্রেতা আছে। নিজের পণ্য যোগ করলে এগুলো মুছে দিন।',
     clearSamples: 'নমুনা ডেটা মুছুন', clearSamplesConfirm: 'নমুনা পণ্য ও নমুনা ক্রেতা মুছে যাবে। আপনার নিজের পণ্য, ক্রেতা ও বিল থাকবে।', samplesCleared: 'নমুনা ডেটা মোছা হয়েছে', samplesLoaded: 'নমুনা ডেটা যোগ হয়েছে',
     searchBills: 'বিল খুঁজুন', searchBillsPh: 'ক্রেতা, বিল নম্বর বা তারিখ', f_all: 'সব', st_paid: 'পরিশোধিত', st_due: 'বাকি', st_cancelled: 'বাতিল', billsFound: '{n}টি বিল   {amt}',
@@ -880,7 +896,7 @@ const I18N = {
     setupDone: 'দোকান তৈরি', shopSaved: 'দোকানের তথ্য সেভ হয়েছে', shopProfile: 'দোকানের প্রোফাইল', noGstin: 'GSTIN নেই',
     appearance: 'দেখতে কেমন', theme: 'থিম', themeSystem: 'অটো', themeLight: 'হালকা', themeDark: 'গাঢ়', billDefaults: 'বিলের ডিফল্ট',
     backupRestore: 'ব্যাকআপ ও রিস্টোর', backupHint: 'সব বিল, পণ্য, ক্রেতা, লোগো ও স্বাক্ষর একটি ফাইলে। Google Drive-এ রাখুন বা নিজেকে হোয়াটসঅ্যাপ করুন।',
-    restore: 'রিস্টোর', backupDone: 'ব্যাকআপ সেভ হয়েছে', restoreBadFile: 'এটি Rasid-এর ব্যাকআপ ফাইল নয়।', restoreConfirm: 'এই ফোনের সব ডেটা {d} তারিখের ব্যাকআপ ({n}টি বিল) দিয়ে বদলে দেবেন?', restored: 'ডেটা রিস্টোর হয়েছে',
+    restore: 'রিস্টোর', backupDone: 'ব্যাকআপ সেভ হয়েছে', restoreBadFile: 'এটি Rasid-এর ব্যাকআপ ফাইল নয়।', restoreConfirm: 'এই ফোনের সব ডেটা {d} তারিখের ব্যাকআপ ({n}টি বিল) দিয়ে বদলে দেবেন?', restored: '{n}টি বিল ফিরে এসেছে',
     storagePersisted: 'স্টোরেজ নিজে থেকে মুছে যাওয়া থেকে সুরক্ষিত।', storageNotPersisted: 'ফোনে জায়গা কম হলে ব্রাউজার ডেটা মুছতে পারে। প্রতি সপ্তাহে ব্যাকআপ নিন।', storageUsed: '{mb} MB ব্যবহৃত',
     demoData: 'নমুনা ডেটা', demoDataHint: 'অ্যাপ চালিয়ে দেখার জন্য নমুনা পণ্য ও ক্রেতা।', loadSamples: 'নমুনা ডেটা যোগ করুন',
     dangerZone: 'ডেটা মুছুন', eraseHint: 'এই ডিভাইসের সব কিছু মুছে যাবে। আগে ব্যাকআপ নিন।', eraseAll: 'সব ডেটা মুছুন', eraseConfirm: 'এই ডিভাইস থেকে সব বিল, পণ্য, ক্রেতা ও দোকানের তথ্য মুছবেন? আর ফেরানো যাবে না।', erased: 'সব ডেটা মোছা হয়েছে',
@@ -976,11 +992,11 @@ const Store = (() => {
 const DEFAULT_SETTINGS = {
   setupDone: false, shopName: '', address: '', phone: '', email: '', logo: '', gstin: '', stateCode: '19', upi: '',
   accName: '', bankName: '', accNo: '', ifsc: '', terms: 'Goods once sold will not be taken back.', signature: '',
-  prefix: 'INV-', nextNo: 1, uiLang: 'en', billLang: 'en', format: 'a4', theme: 'system', lastBackup: null, backupSnooze: null, sampleLoaded: false
+  prefix: 'INV-', nextNo: 1, uiLang: 'en', billLang: 'en', format: 'a4', theme: 'system', lastBackup: null, backupSnooze: null, lastDailyFile: null, lastFolderSave: null, sampleLoaded: false
 };
 const S = { settings: { ...DEFAULT_SETTINGS }, products: [], customers: [], bills: [], draft: null };
 const UI = { billsQ: '', billsFilter: 'all', billsDate: '', itemsQ: '', custQ: '', fmt: null, billLang: null, billsLimit: 60 };
-const persist = (...keys) => Promise.all(keys.map(k => Store.set(k, S[k])));
+const persist = (...keys) => Promise.all(keys.map(k => Store.set(k, S[k]))).then(r => { afterPersist(keys); return r; });
 const hasGST = () => !!S.settings.gstin;
 
 // ---------- i18n ----------
@@ -1242,15 +1258,6 @@ function billRow(b) {
 function emptyState(icon, title, text, btn) {
   return `<div class="empty"><div class="em-ic">${ic(icon)}</div><h2>${esc(title)}</h2><p>${esc(text)}</p>${btn || ''}</div>`;
 }
-function backupBanner() {
-  const s = S.settings, now = Date.now(), week = 7 * 864e5;
-  if (!S.bills.length) return '';
-  if (s.lastBackup && now - s.lastBackup < week) return '';
-  if (s.backupSnooze && now - s.backupSnooze < 864e5) return '';
-  return `<div class="banner warn" role="region" aria-label="${esc(t('backupReminder'))}">${ic('alert')}<div class="b-body"><b>${esc(t('backupReminder'))}</b>
-    <p>${esc(s.lastBackup ? t('lastBackupOn', { d: fmtDate(todayStr(new Date(s.lastBackup))) }) : t('neverBackedUp'))}</p>
-    <div class="b-act"><button class="btn btn-primary" data-act="backup">${ic('download', 'ic-s')}${esc(t('backupNow'))}</button><button class="btn btn-quiet" data-act="snooze-backup">${esc(t('later'))}</button></div></div></div>`;
-}
 function sampleBanner() {
   if (!hasSamples()) return '';
   return `<div class="banner info">${ic('info')}<div class="b-body"><b>${esc(t('sampleTitle'))}</b><p>${esc(t('sampleText'))}</p>
@@ -1287,7 +1294,6 @@ Views.home = () => {
   return { title: S.settings.shopName || t('nav_home'), body, nav: 'home',
     actions: `<a class="icon-btn" href="#settings" aria-label="${esc(t('nav_settings'))}">${ic('settings')}</a>` };
 };
-ACT['snooze-backup'] = () => { S.settings.backupSnooze = Date.now(); persist('settings'); render({ keepScroll: true }); };
 ACT['clear-samples'] = async () => {
   if (!await confirmBox(t('clearSamplesConfirm'), { ok: t('clearSamples'), danger: true })) return;
   S.products = S.products.filter(p => !p.sample); S.customers = S.customers.filter(c => !c.sample);
@@ -2332,6 +2338,164 @@ async function printBill(b, fmt, lang) {
 }
 window.addEventListener('afterprint', () => { const r = $('#print-root'); if (r) r.innerHTML = ''; });
 
+// src/app-backup.js — backup folder auto-save, daily dated backups, backup download and restore
+const FS_OK = typeof window.showDirectoryPicker === 'function';
+const Folder = { handle: null, state: 'none', name: '' };   // state: none | granted | prompt | error
+const DATA_FILE = 'rasid-data.json';
+const DAILY_RE = /^Rasid-backup-\d{4}-\d{2}-\d{2}\.json$/;
+const KEEP_DAYS = 30;
+
+function backupPayload() {
+  return { app: 'rasid', version: 1, exportedAt: new Date().toISOString(), settings: S.settings, products: S.products, customers: S.customers, bills: S.bills };
+}
+const backedUpToday = () => !!S.settings.lastBackup && todayStr(new Date(S.settings.lastBackup)) === todayStr();
+
+// ---------- folder ----------
+async function folderInit() {
+  if (!FS_OK) return;
+  const h = await Store.get('dirHandle');
+  if (!h || typeof h.queryPermission !== 'function') return;
+  Folder.handle = h; Folder.name = h.name;
+  try { Folder.state = (await h.queryPermission({ mode: 'readwrite' })) === 'granted' ? 'granted' : 'prompt'; }
+  catch (e) { Folder.state = 'prompt'; }
+}
+async function writeFile(dir, name, text) {
+  const fh = await dir.getFileHandle(name, { create: true });
+  const w = await fh.createWritable();
+  await w.write(text); await w.close();
+}
+async function pruneDaily(dir) {
+  const names = [];
+  for await (const [n, h] of dir.entries()) if (h.kind === 'file' && DAILY_RE.test(n)) names.push(n);
+  names.sort();
+  while (names.length > KEEP_DAYS) await dir.removeEntry(names.shift());
+}
+let fsBusy = false, fsAgain = false;
+async function folderSave() {
+  if (Folder.state !== 'granted' || !Folder.handle || !S.settings.setupDone) return false;
+  if (fsBusy) { fsAgain = true; return false; }
+  fsBusy = true;
+  try {
+    const json = JSON.stringify(backupPayload());
+    // once a day, before today's changes land in it, keep a dated copy of the data as it stood
+    if (S.settings.lastDailyFile !== todayStr()) {
+      await writeFile(Folder.handle, `Rasid-backup-${todayStr()}.json`, json);
+      await pruneDaily(Folder.handle);
+      S.settings.lastDailyFile = todayStr();
+    }
+    await writeFile(Folder.handle, DATA_FILE, json);   // always the latest data
+    S.settings.lastBackup = Date.now(); S.settings.lastFolderSave = Date.now();
+    await Store.set('settings', S.settings);
+    return true;
+  } catch (e) {
+    console.error('folder save failed', e);
+    Folder.state = (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? 'prompt' : 'error';
+    return false;
+  } finally {
+    fsBusy = false;
+    if (fsAgain) { fsAgain = false; folderSave(); }
+  }
+}
+const scheduleFolderSave = debounce(folderSave, 1500);
+// called by persist() after every save
+function afterPersist(keys) {
+  if (keys.some(k => k !== 'draft')) scheduleFolderSave();
+}
+ACT['folder-connect'] = async () => {
+  try {
+    const h = await window.showDirectoryPicker({ id: 'rasid-backup', mode: 'readwrite', startIn: 'documents' });
+    Folder.handle = h; Folder.name = h.name; Folder.state = 'granted';
+    await Store.set('dirHandle', h);
+    S.settings.lastDailyFile = null;
+    const ok = await folderSave();
+    toast(ok ? t('folderConnected', { n: h.name }) : t('folderFailed'));
+  } catch (e) { if (e.name !== 'AbortError') { console.error(e); toast(t('folderFailed')); } }
+  render({ keepScroll: true });
+};
+ACT['folder-allow'] = async () => {
+  try {
+    Folder.state = (await Folder.handle.requestPermission({ mode: 'readwrite' })) === 'granted' ? 'granted' : 'prompt';
+    if (Folder.state === 'granted') { await folderSave(); toast(t('folderResumed')); }
+  } catch (e) { console.error(e); Folder.state = 'prompt'; toast(t('folderFailed')); }
+  render({ keepScroll: true });
+};
+ACT['folder-stop'] = async () => {
+  if (!await confirmBox(t('folderStopConfirm'), { ok: t('folderStop'), danger: true })) return;
+  Folder.handle = null; Folder.state = 'none'; Folder.name = '';
+  await Store.set('dirHandle', null); toast(t('folderStopped')); render({ keepScroll: true });
+};
+
+// ---------- download a backup ----------
+ACT['backup'] = async () => {
+  const how = await saveFile(new Blob([JSON.stringify(backupPayload())], { type: 'application/json' }), `Rasid-backup-${todayStr()}.json`);
+  if (how === 'aborted') return;
+  S.settings.lastBackup = Date.now(); S.settings.backupSnooze = null; await persist('settings');
+  toast(t('backupDone')); render({ keepScroll: true });
+};
+ACT['snooze-backup'] = () => { S.settings.backupSnooze = todayStr(); persist('settings'); render({ keepScroll: true }); };
+
+// banner on Home: folder needs permission again, or today's backup is not taken yet
+function backupBanner() {
+  const s = S.settings;
+  if (!s.setupDone) return '';
+  if (Folder.handle && Folder.state !== 'granted') {
+    return `<div class="banner warn" role="region" aria-label="${esc(t('folderNeedsOk'))}">${ic('alert')}<div class="b-body"><b>${esc(t('folderNeedsOk'))}</b>
+      <p>${esc(t('folderNeedsOkText', { n: Folder.name }))}</p>
+      <div class="b-act"><button class="btn btn-primary" data-act="folder-allow">${ic('check', 'ic-s')}${esc(t('folderAllow'))}</button></div></div></div>`;
+  }
+  if (!S.bills.length || backedUpToday() || s.backupSnooze === todayStr()) return '';
+  return `<div class="banner warn" role="region" aria-label="${esc(t('backupReminder'))}">${ic('alert')}<div class="b-body"><b>${esc(t('backupReminder'))}</b>
+    <p>${esc(s.lastBackup ? t('lastBackupOn', { d: fmtDate(todayStr(new Date(s.lastBackup))) }) : t('neverBackedUp'))}</p>
+    <div class="b-act"><button class="btn btn-primary" data-act="backup">${ic('download', 'ic-s')}${esc(t('backupNow'))}</button>
+      ${FS_OK && !Folder.handle ? `<button class="btn btn-ghost" data-act="folder-connect">${ic('settings', 'ic-s')}${esc(t('folderSetup'))}</button>` : ''}
+      <button class="btn btn-quiet" data-act="snooze-backup">${esc(t('later'))}</button></div></div></div>`;
+}
+
+// Settings card
+function backupCardHTML() {
+  const s = S.settings;
+  let folder;
+  if (!FS_OK) folder = `<p class="small muted">${esc(t('folderUnsupported'))}</p>`;
+  else if (!Folder.handle) folder = `<p class="small muted" style="margin-bottom:12px">${esc(t('folderIntro', { n: KEEP_DAYS }))}</p>
+      <button class="btn btn-primary" data-act="folder-connect">${ic('settings', 'ic-s')}${esc(t('folderChoose'))}</button>`;
+  else if (Folder.state === 'granted') folder = `<p style="margin-bottom:4px"><span class="badge ok">${ic('check', 'ic-s')}${esc(t('folderOn'))}</span></p>
+      <p class="small muted" style="margin-bottom:12px">${esc(t('folderSavingTo', { n: Folder.name, n2: KEEP_DAYS }))}${s.lastFolderSave ? '   ' + esc(t('folderLastSave', { d: new Date(s.lastFolderSave).toLocaleString(LANG === 'bn' ? 'bn-IN' : 'en-IN', { dateStyle: 'medium', timeStyle: 'short' }) })) : ''}</p>
+      <div class="btn-row"><button class="btn btn-ghost" data-act="folder-connect">${esc(t('folderChange'))}</button><button class="btn btn-quiet" data-act="folder-stop">${esc(t('folderStop'))}</button></div>`;
+  else folder = `<p style="margin-bottom:4px"><span class="badge warn">${ic('alert', 'ic-s')}${esc(t('folderPaused'))}</span></p>
+      <p class="small muted" style="margin-bottom:12px">${esc(t('folderNeedsOkText', { n: Folder.name }))}</p>
+      <div class="btn-row"><button class="btn btn-primary" data-act="folder-allow">${esc(t('folderAllow'))}</button><button class="btn btn-quiet" data-act="folder-stop">${esc(t('folderStop'))}</button></div>`;
+  return `<section class="card" id="backup"><div class="card-t"><h2>${esc(t('autoBackup'))}</h2></div>${folder}</section>
+    <section class="card"><div class="card-t"><h2>${esc(t('backupRestore'))}</h2></div>
+      <p class="small muted">${esc(s.lastBackup ? t('lastBackupOn', { d: fmtDate(todayStr(new Date(s.lastBackup))) }) : t('neverBackedUp'))}</p>
+      <p class="small muted" style="margin:4px 0 12px">${esc(t('backupHint'))}</p>
+      <div class="btn-row"><button class="btn btn-primary" data-act="backup">${ic('download', 'ic-s')}${esc(t('backupNow'))}</button><button class="btn btn-ghost" data-act="restore">${ic('upload', 'ic-s')}${esc(t('restore'))}</button></div>
+      <p class="small muted" style="margin-top:12px" id="persist-st"></p></section>`;
+}
+
+// ---------- restore ----------
+function parseBackup(text) {
+  let d; try { d = JSON.parse(text); } catch (e) { return null; }
+  if (!d || d.app !== 'rasid' || !Array.isArray(d.bills) || !Array.isArray(d.products) || !Array.isArray(d.customers) || !d.settings || typeof d.settings !== 'object') return null;
+  return d;
+}
+ACT['restore'] = () => {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/json,.json';
+  inp.onchange = async () => {
+    const file = inp.files[0]; if (!file) return;
+    const data = parseBackup(await file.text());
+    if (!data) { toast(t('restoreBadFile')); return; }
+    const when = data.exportedAt ? fmtDate(todayStr(new Date(data.exportedAt))) : '?';
+    const hasData = S.bills.length || S.customers.some(c => !c.sample) || S.products.some(p => !p.sample);
+    if (!await confirmBox(t(hasData ? 'restoreConfirm' : 'restoreConfirmEmpty', { d: when, n: data.bills.length }), { ok: t('restore'), danger: hasData })) return;
+    S.settings = { ...DEFAULT_SETTINGS, ...data.settings, setupDone: true, lastBackup: Date.now(), lastDailyFile: null, backupSnooze: null };
+    S.products = data.products; S.customers = data.customers; S.bills = data.bills; S.draft = null;
+    calcCache.clear(); await persist('settings', 'products', 'customers', 'bills', 'draft');
+    requestPersist();
+    applyLang(); applyTheme(); toast(t('restored', { n: data.bills.length })); go('home');
+  };
+  inp.click();
+};
+
 // src/app-more.js — reports, settings, shop setup, backup/restore, exports, sample data, start-up
 // ---------- reports ----------
 function barChart(data, W = 640) {
@@ -2559,7 +2723,9 @@ function bindShopForm(isSetup) {
 Views.setup = () => ({
   body: `<main class="setup-main"><div class="setup-hero">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div class="logo-big">${brandGlyph(30)}</div><div style="width:200px">${langSeg()}</div></div>
-      <h1>${esc(t('setupTitle'))}</h1><p>${esc(t('setupText'))}</p></div>
+      <h1>${esc(t('setupTitle'))}</h1><p>${esc(t('setupText'))}</p>
+      <div class="banner info" style="margin-top:16px">${ic('upload')}<div class="b-body"><b>${esc(t('haveBackup'))}</b><p>${esc(t('haveBackupText'))}</p>
+        <div class="b-act"><button class="btn btn-ghost" data-act="restore">${ic('upload', 'ic-s')}${esc(t('restoreFromFile'))}</button></div></div></div></div>
     <div style="margin-top:20px">${shopFormHTML(true)}</div></main>`,
   after: () => bindShopForm(true)
 });
@@ -2582,11 +2748,7 @@ Views.settings = () => {
       <span class="lbl">${esc(t('paperSize'))}</span><div class="seg sm" role="group" aria-label="${esc(t('paperSize'))}">${fm('a4', 'A4')}${fm('a5', 'A5')}${fm('t80', '80mm')}${fm('t58', '58mm')}</div>
       <span class="lbl" style="margin-top:16px">${esc(t('billLanguage'))}</span><div class="seg sm" role="group" aria-label="${esc(t('billLanguage'))}">${bl('en', 'English')}${bl('bn', 'বাংলা')}</div>
       <p class="hint">${esc(t('invPreview', { no: s.prefix + String(s.nextNo).padStart(4, '0') }))}</p></section>
-    <section class="card" id="backup"><div class="card-t"><h2>${esc(t('backupRestore'))}</h2></div>
-      <p class="small muted">${esc(s.lastBackup ? t('lastBackupOn', { d: fmtDate(todayStr(new Date(s.lastBackup))) }) : t('neverBackedUp'))}</p>
-      <p class="small muted" style="margin:4px 0 12px">${esc(t('backupHint'))}</p>
-      <div class="btn-row"><button class="btn btn-primary" data-act="backup">${ic('download', 'ic-s')}${esc(t('backupNow'))}</button><button class="btn btn-ghost" data-act="restore">${ic('upload', 'ic-s')}${esc(t('restore'))}</button></div>
-      <p class="small muted" style="margin-top:12px" id="persist-st"></p></section>
+    ${backupCardHTML()}
     <section class="card"><div class="card-t"><h2>${esc(t('demoData'))}</h2></div><p class="small muted" style="margin-bottom:12px">${esc(t('demoDataHint'))}</p>
       <div class="btn-row">${hasSamples() ? `<button class="btn btn-ghost" data-act="clear-samples">${ic('trash', 'ic-s')}${esc(t('clearSamples'))}</button>` : `<button class="btn btn-ghost" data-act="load-samples">${ic('package', 'ic-s')}${esc(t('loadSamples'))}</button>`}</div></section>
     <section class="card"><div class="card-t"><h2>${esc(t('dangerZone'))}</h2></div><p class="small muted" style="margin-bottom:12px">${esc(t('eraseHint'))}</p>
@@ -2613,31 +2775,6 @@ ACT['erase-all'] = async () => {
   calcCache.clear(); await persist('settings', 'products', 'customers', 'bills', 'draft'); toast(t('erased')); location.hash = ''; render();
 };
 
-// ---------- backup / restore ----------
-ACT['backup'] = async () => {
-  const data = { app: 'rasid', version: 1, exportedAt: new Date().toISOString(), settings: S.settings, products: S.products, customers: S.customers, bills: S.bills };
-  const how = await saveFile(new Blob([JSON.stringify(data)], { type: 'application/json' }), `Rasid-backup-${todayStr()}.json`);
-  if (how === 'aborted') return;
-  S.settings.lastBackup = Date.now(); S.settings.backupSnooze = null; await persist('settings');
-  toast(t('backupDone')); render({ keepScroll: true });
-};
-ACT['restore'] = () => {
-  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/json,.json';
-  inp.onchange = async () => {
-    const file = inp.files[0]; if (!file) return;
-    let data;
-    try { data = JSON.parse(await file.text()); } catch (e) { toast(t('restoreBadFile')); return; }
-    if (!data || data.app !== 'rasid' || !Array.isArray(data.bills) || !Array.isArray(data.products) || !Array.isArray(data.customers) || typeof data.settings !== 'object') { toast(t('restoreBadFile')); return; }
-    const when = data.exportedAt ? fmtDate(todayStr(new Date(data.exportedAt))) : '?';
-    if (!await confirmBox(t('restoreConfirm', { d: when, n: data.bills.length }), { ok: t('restore'), danger: true })) return;
-    S.settings = { ...DEFAULT_SETTINGS, ...data.settings, setupDone: true, lastBackup: data.settings.lastBackup || Date.now() };
-    S.products = data.products; S.customers = data.customers; S.bills = data.bills; S.draft = null;
-    calcCache.clear(); await persist('settings', 'products', 'customers', 'bills', 'draft');
-    applyLang(); applyTheme(); toast(t('restored')); go('home');
-  };
-  inp.click();
-};
-
 // ---------- sample data ----------
 function loadSamples() {
   const P = (name, hsn, unit, price, gst, incl, stock, low) => ({ id: uid(), sample: true, name, hsn, unit, price: C.money(price), gstBp: C.pct(gst), inclusive: incl,
@@ -2662,6 +2799,7 @@ async function init() {
   S.products = pr || []; S.customers = cu || []; S.bills = bi || []; S.draft = dr || null;
   if (!st) { if (navigator.language && /^bn/.test(navigator.language)) S.settings.uiLang = 'bn'; loadSamples(); await persist('settings', 'products', 'customers'); }
   applyLang(); applyTheme();
+  await folderInit();
   window.addEventListener('hashchange', () => render());
   render();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

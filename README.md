@@ -19,3 +19,8 @@ Offline billing and GST invoices for small shops. Plain HTML, CSS and JavaScript
 
 ## Data
 Everything is stored in the browser on that device (IndexedDB). Use **Settings → Backup now** every week and keep the file safe; **Restore** loads it on any phone.
+
+## Backups
+- **Automatic (Chrome/Edge on computers, Chrome on Android):** Settings → *Choose backup folder*. After every change the app writes `rasid-data.json` (latest data) to that folder, and once a day it keeps a dated copy `Rasid-backup-YYYY-MM-DD.json` (last 30 days). If the browser asks again for permission, a banner on Home has an *Allow access* button.
+- **iPhone / Safari:** folders are not supported, so Home shows a daily reminder; *Back up now* saves the file through the share sheet.
+- **Getting data back:** on a fresh or cleared device the setup screen shows *Restore from backup*. Pick `rasid-data.json` or any dated backup file. (Also in Settings → Restore.)
