@@ -801,6 +801,9 @@ const I18N = {
     balanceDueAmt: 'Balance due: {amt}', downloadPdf: 'Download PDF', print: 'Print', share: 'Share', paperSize: 'Paper size', billLanguage: 'Bill language', billPreview: 'Bill preview',
     moreActions: 'More actions', duplicate: 'Duplicate', cancelBill: 'Cancel bill', payments: 'Payments', duplicated: 'Copied to a new bill',
     cancelBillConfirm: 'Cancel bill {n}? It stays in your list marked Cancelled, and stock is added back.', billCancelled: 'Bill cancelled',
+    deleteBill: 'Delete bill', billDeleted: 'Bill deleted',
+    deleteBillConfirm: 'Delete bill {n} permanently? It is removed from bills, dues and reports, and cannot be brought back. For GST records, “Cancel bill” is usually better.',
+    deleteBillConfirmStock: 'Delete bill {n} permanently? It is removed from bills, dues and reports, stock is added back, and it cannot be brought back. For GST records, “Cancel bill” is usually better.',
     recordPayFor: '{n} for {c}. Balance due {amt}.', amountReceived: 'Amount received', savePayment: 'Save payment', paymentSaved: 'Payment saved', markedPaid: 'Marked as paid',
     errAmount: 'Enter an amount above zero.', errOverBalance: 'This is more than the balance due.',
     makingPdf: 'Making PDF…', pdfSaved: 'PDF downloaded', pdfFailed: 'Could not make the PDF. Try Print and choose Save as PDF.', pdfLibMissing: 'PDF tool has not loaded yet. Connect to the internet once and open the app again.',
@@ -883,6 +886,9 @@ const I18N = {
     balanceDueAmt: 'বাকি: {amt}', downloadPdf: 'PDF ডাউনলোড', print: 'প্রিন্ট', share: 'শেয়ার', paperSize: 'কাগজের মাপ', billLanguage: 'বিলের ভাষা', billPreview: 'বিলের প্রিভিউ',
     moreActions: 'আরও কাজ', duplicate: 'কপি করুন', cancelBill: 'বিল বাতিল', payments: 'জমা', duplicated: 'নতুন বিলে কপি হয়েছে',
     cancelBillConfirm: 'বিল {n} বাতিল করবেন? তালিকায় "বাতিল" লেখা থাকবে, আর স্টক ফিরে যাবে।', billCancelled: 'বিল বাতিল হয়েছে',
+    deleteBill: 'বিল মুছুন', billDeleted: 'বিল মুছে ফেলা হয়েছে',
+    deleteBillConfirm: 'বিল {n} পুরোপুরি মুছে ফেলবেন? বিল, বাকি আর রিপোর্ট থেকে সরে যাবে, আর ফেরত আনা যাবে না। জিএসটির হিসাবের জন্য সাধারণত “বিল বাতিল” করাই ভালো।',
+    deleteBillConfirmStock: 'বিল {n} পুরোপুরি মুছে ফেলবেন? বিল, বাকি আর রিপোর্ট থেকে সরে যাবে, স্টক ফিরে যাবে, আর ফেরত আনা যাবে না। জিএসটির হিসাবের জন্য সাধারণত “বিল বাতিল” করাই ভালো।',
     recordPayFor: '{c}-এর {n}। বাকি {amt}।', amountReceived: 'পাওয়া টাকা', savePayment: 'জমা সেভ করুন', paymentSaved: 'জমা সেভ হয়েছে', markedPaid: 'পরিশোধিত হিসেবে চিহ্নিত',
     errAmount: 'শূন্যের বেশি টাকা লিখুন।', errOverBalance: 'এটা বাকির চেয়ে বেশি।',
     makingPdf: 'PDF তৈরি হচ্ছে…', pdfSaved: 'PDF ডাউনলোড হয়েছে', pdfFailed: 'PDF তৈরি করা গেল না। প্রিন্ট চেপে "Save as PDF" বেছে নিন।', pdfLibMissing: 'PDF টুল এখনও লোড হয়নি। একবার ইন্টারনেট চালু করে অ্যাপ খুলুন।',
@@ -2069,6 +2075,7 @@ Views.bill = id => {
       ${st !== 'cancelled' ? `<a class="btn btn-ghost" href="#edit/${b.id}">${ic('pencil', 'ic-s')}${esc(t('edit'))}</a>` : ''}
       <button class="btn btn-ghost" data-act="bv-dup" data-id="${b.id}">${ic('copy', 'ic-s')}${esc(t('duplicate'))}</button>
       ${st !== 'cancelled' ? `<button class="btn btn-danger" data-act="bv-cancel" data-id="${b.id}">${ic('ban', 'ic-s')}${esc(t('cancelBill'))}</button>` : ''}
+      <button class="btn btn-danger" data-act="bv-delete" data-id="${b.id}">${ic('trash', 'ic-s')}${esc(t('deleteBill'))}</button>
     </div>
     ${(b.payments || []).length ? `<div style="margin-top:16px"><h3 style="margin-bottom:6px">${esc(t('payments'))}</h3><div class="sum-rows">
       ${b.paid ? `<div class="sum-row"><span>${fmtDate(b.date)}   ${esc(payLabel(b.payMode))}</span><b class="num">${inr(b.paid)}</b></div>` : ''}
@@ -2104,6 +2111,19 @@ ACT['bv-cancel'] = async el => {
   b.status = 'cancelled'; b.cancelledAt = Date.now(); b.updatedAt = Date.now();
   applyStock(b.items, +1);
   await persist('bills', 'products'); toast(t('billCancelled')); render({ keepScroll: true });
+};
+ACT['bv-delete'] = async el => {
+  const b = S.bills.find(x => x.id === el.dataset.id); if (!b) return;
+  const live = b.status !== 'cancelled';   // a cancelled bill already gave its stock back
+  if (!await confirmBox(t(live ? 'deleteBillConfirmStock' : 'deleteBillConfirm', { n: b.no }), { ok: t('deleteBill'), danger: true })) return;
+  if (live) applyStock(b.items, +1);
+  S.bills = S.bills.filter(x => x.id !== b.id);
+  // if this was the newest number, give it back so the next bill reuses it (no gap in numbering)
+  const s = S.settings, last = s.prefix + String((s.nextNo | 0) - 1).padStart(4, '0');
+  if (b.no === last && (s.nextNo | 0) > 1) s.nextNo = (s.nextNo | 0) - 1;
+  // drop an unsaved edit of this bill
+  if (S.draft && S.draft.editId === b.id) { S.draft = null; Store.set('draft', null); }
+  await persist('bills', 'products', 'settings'); toast(t('billDeleted')); go('bills');
 };
 ACT['record-pay'] = el => {
   const b = S.bills.find(x => x.id === el.dataset.id), T = billCalc(b);
