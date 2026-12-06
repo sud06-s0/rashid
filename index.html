@@ -316,6 +316,10 @@ html[data-theme="dark"] .hero-date { background: rgba(0,0,0,.14); }
 .preview { background: var(--surface-2); border-radius: 16px; padding: 16px; overflow: hidden; border: 1px solid var(--line); }
 .preview-stage { position: relative; margin: 0 auto; }
 .preview-stage > .inv { position: absolute; top: 0; left: 0; transform-origin: 0 0; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+/* preview only: show the real page — same margins as print/PDF (A4 10mm ≈ 38px, A5 8mm ≈ 30px) and the full page height.
+   content-box keeps the bill itself at its print width (718px / 499px); print and PDF don't use .preview-stage, so they are unchanged. */
+.preview-stage > .inv-paper { box-sizing: content-box; background: #fff; padding: 38px; min-height: 1047px; }
+.preview-stage > .inv-paper.a5 { padding: 30px; min-height: 733px; }
 .more-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* ---------- reports ---------- */
@@ -771,7 +775,7 @@ const I18N = {
     itemAdded: 'Item added', itemSaved: 'Item saved', itemDeleted: 'Item deleted', deleteItemConfirm: 'Delete "{n}"? Old bills keep this item.',
     addCustomer: 'Add customer', editCustomer: 'Edit customer', saveCustomer: 'Save customer', searchCust: 'Search customers', searchCustPh: 'Search by name or phone',
     noCustTitle: 'No customers yet', noCustText: 'Save regular customers to bill them faster and track their dues.', noCustMatch: 'No customer matches that search.',
-    custName: 'Customer name', phone: 'Phone', phoneHint: '10-digit mobile number', address: 'Address', gstin: 'GSTIN', state: 'State', email: 'Email',
+    custName: 'Customer name', custNameBn: 'Name in Bengali', custNameBnHint: 'Shown when the app or the bill is in বাংলা', phone: 'Phone', phoneHint: '10-digit mobile number', address: 'Address', gstin: 'GSTIN', state: 'State', email: 'Email',
     custAdded: 'Customer added', custSaved: 'Customer saved', custDeleted: 'Customer deleted', deleteCustConfirm: 'Delete "{n}"? Their old bills stay as they are.',
     countSaved: '{n} saved', reportsSub: 'Sales and GST', settingsSub: 'Shop, backup', backup: 'Backup',
     duesFrom: 'Customers with dues: {n}', ofTotal: 'of {amt}', recordPayment: 'Record payment', remindWA: 'Remind on WhatsApp', noDuesTitle: 'No dues', noDuesText: 'Every bill is fully paid. Credit bills will show up here.',
@@ -797,6 +801,9 @@ const I18N = {
     balanceDueAmt: 'Balance due: {amt}', downloadPdf: 'Download PDF', print: 'Print', share: 'Share', paperSize: 'Paper size', billLanguage: 'Bill language', billPreview: 'Bill preview',
     moreActions: 'More actions', duplicate: 'Duplicate', cancelBill: 'Cancel bill', payments: 'Payments', duplicated: 'Copied to a new bill',
     cancelBillConfirm: 'Cancel bill {n}? It stays in your list marked Cancelled, and stock is added back.', billCancelled: 'Bill cancelled',
+    deleteBill: 'Delete bill', billDeleted: 'Bill deleted',
+    deleteBillConfirm: 'Delete bill {n} permanently? It is removed from bills, dues and reports, and cannot be brought back. For GST records, “Cancel bill” is usually better.',
+    deleteBillConfirmStock: 'Delete bill {n} permanently? It is removed from bills, dues and reports, stock is added back, and it cannot be brought back. For GST records, “Cancel bill” is usually better.',
     recordPayFor: '{n} for {c}. Balance due {amt}.', amountReceived: 'Amount received', savePayment: 'Save payment', paymentSaved: 'Payment saved', markedPaid: 'Marked as paid',
     errAmount: 'Enter an amount above zero.', errOverBalance: 'This is more than the balance due.',
     makingPdf: 'Making PDF…', pdfSaved: 'PDF downloaded', pdfFailed: 'Could not make the PDF. Try Print and choose Save as PDF.', pdfLibMissing: 'PDF tool has not loaded yet. Connect to the internet once and open the app again.',
@@ -853,7 +860,7 @@ const I18N = {
     itemAdded: 'পণ্য যোগ হয়েছে', itemSaved: 'পণ্য সেভ হয়েছে', itemDeleted: 'পণ্য মোছা হয়েছে', deleteItemConfirm: '"{n}" মুছবেন? পুরনো বিলে এই পণ্য থেকে যাবে।',
     addCustomer: 'ক্রেতা যোগ করুন', editCustomer: 'ক্রেতার তথ্য বদলান', saveCustomer: 'ক্রেতা সেভ করুন', searchCust: 'ক্রেতা খুঁজুন', searchCustPh: 'নাম বা ফোন নম্বর দিয়ে খুঁজুন',
     noCustTitle: 'এখনও কোনো ক্রেতা নেই', noCustText: 'নিয়মিত ক্রেতাদের সেভ করুন, দ্রুত বিল হবে আর বাকির হিসাব থাকবে।', noCustMatch: 'এই নামে কোনো ক্রেতা নেই।',
-    custName: 'ক্রেতার নাম', phone: 'ফোন', phoneHint: '১০ সংখ্যার মোবাইল নম্বর', address: 'ঠিকানা', gstin: 'GSTIN', state: 'রাজ্য', email: 'ইমেল',
+    custName: 'ক্রেতার নাম', custNameBn: 'নাম (বাংলায়)', custNameBnHint: 'অ্যাপ বা বিল বাংলায় থাকলে এই নাম দেখাবে', phone: 'ফোন', phoneHint: '১০ সংখ্যার মোবাইল নম্বর', address: 'ঠিকানা', gstin: 'GSTIN', state: 'রাজ্য', email: 'ইমেল',
     custAdded: 'ক্রেতা যোগ হয়েছে', custSaved: 'ক্রেতা সেভ হয়েছে', custDeleted: 'ক্রেতা মোছা হয়েছে', deleteCustConfirm: '"{n}" মুছবেন? তাঁর পুরনো বিল যেমন আছে থাকবে।',
     countSaved: '{n} জন সেভ করা', reportsSub: 'বিক্রি ও জিএসটি', settingsSub: 'দোকান, ব্যাকআপ', backup: 'ব্যাকআপ',
     duesFrom: 'বাকি আছে {n} জন ক্রেতার', ofTotal: '{amt}-এর মধ্যে', recordPayment: 'টাকা জমা নিন', remindWA: 'হোয়াটসঅ্যাপে মনে করান', noDuesTitle: 'কোনো বাকি নেই', noDuesText: 'সব বিলের টাকা মেটানো হয়েছে। ধারের বিল এখানে দেখা যাবে।',
@@ -879,6 +886,9 @@ const I18N = {
     balanceDueAmt: 'বাকি: {amt}', downloadPdf: 'PDF ডাউনলোড', print: 'প্রিন্ট', share: 'শেয়ার', paperSize: 'কাগজের মাপ', billLanguage: 'বিলের ভাষা', billPreview: 'বিলের প্রিভিউ',
     moreActions: 'আরও কাজ', duplicate: 'কপি করুন', cancelBill: 'বিল বাতিল', payments: 'জমা', duplicated: 'নতুন বিলে কপি হয়েছে',
     cancelBillConfirm: 'বিল {n} বাতিল করবেন? তালিকায় "বাতিল" লেখা থাকবে, আর স্টক ফিরে যাবে।', billCancelled: 'বিল বাতিল হয়েছে',
+    deleteBill: 'বিল মুছুন', billDeleted: 'বিল মুছে ফেলা হয়েছে',
+    deleteBillConfirm: 'বিল {n} পুরোপুরি মুছে ফেলবেন? বিল, বাকি আর রিপোর্ট থেকে সরে যাবে, আর ফেরত আনা যাবে না। জিএসটির হিসাবের জন্য সাধারণত “বিল বাতিল” করাই ভালো।',
+    deleteBillConfirmStock: 'বিল {n} পুরোপুরি মুছে ফেলবেন? বিল, বাকি আর রিপোর্ট থেকে সরে যাবে, স্টক ফিরে যাবে, আর ফেরত আনা যাবে না। জিএসটির হিসাবের জন্য সাধারণত “বিল বাতিল” করাই ভালো।',
     recordPayFor: '{c}-এর {n}। বাকি {amt}।', amountReceived: 'পাওয়া টাকা', savePayment: 'জমা সেভ করুন', paymentSaved: 'জমা সেভ হয়েছে', markedPaid: 'পরিশোধিত হিসেবে চিহ্নিত',
     errAmount: 'শূন্যের বেশি টাকা লিখুন।', errOverBalance: 'এটা বাকির চেয়ে বেশি।',
     makingPdf: 'PDF তৈরি হচ্ছে…', pdfSaved: 'PDF ডাউনলোড হয়েছে', pdfFailed: 'PDF তৈরি করা গেল না। প্রিন্ট চেপে "Save as PDF" বেছে নিন।', pdfLibMissing: 'PDF টুল এখনও লোড হয়নি। একবার ইন্টারনেট চালু করে অ্যাপ খুলুন।',
@@ -955,6 +965,14 @@ const ic = (n, cls = '') => `<svg class="ic ${cls}" aria-hidden="true"><use href
 const inr = p => C.inr(p);
 const debounce = (fn, ms) => { let tm; return (...a) => { clearTimeout(tm); tm = setTimeout(() => fn(...a), ms); }; };
 const initials = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => [...w][0] || '').join('').toUpperCase() || '?';
+// customer display name: Bengali name (if given) when the language is বাংলা, else the English name.
+// Old bills only have a snapshot without nameBn, so fall back to the saved customer's nameBn by id.
+const dispName = (c, lang = LANG) => {
+  if (!c) return '';
+  const live = c.id ? S.customers.find(x => x.id === c.id) : null;
+  const bn = c.nameBn || (live && live.nameBn) || '';
+  return lang === 'bn' && bn ? bn : (c.name || '');
+};
 
 // ---------- storage (IndexedDB, localStorage fallback) ----------
 const Store = (() => {
@@ -1033,7 +1051,7 @@ function statusBadge(st) {
   if (st === 'due') return `<span class="badge due">${ic('clock', 'ic-s')}${t('st_due')}</span>`;
   return `<span class="badge off">${ic('ban', 'ic-s')}${t('st_cancelled')}</span>`;
 }
-const custName = b => b.customer?.name || t('walkin');
+const custName = b => dispName(b.customer) || t('walkin');
 
 // ---------- toast / sheet / confirm ----------
 let toastTm;
@@ -1308,7 +1326,7 @@ function filterBills() {
     if (f !== 'all' && st !== f) return false;
     if (d && b.date !== d) return false;
     if (!q) return true;
-    return [b.no, b.customer?.name, b.customer?.phone, fmtDate(b.date), b.date].some(x => String(x || '').toLowerCase().includes(q));
+    return [b.no, b.customer?.name, dispName(b.customer, 'bn'), b.customer?.phone, fmtDate(b.date), b.date].some(x => String(x || '').toLowerCase().includes(q));
   });
 }
 function billsListHTML() {
@@ -1453,12 +1471,12 @@ function custDue(c) {
 function custListHTML() {
   const q = UI.custQ.trim().toLowerCase();
   if (!S.customers.length) return `<div class="card">${emptyState('users', t('noCustTitle'), t('noCustText'), `<button class="btn btn-primary m-block" data-act="add-customer">${ic('plus')}${esc(t('addCustomer'))}</button>`)}</div>`;
-  const list = S.customers.filter(c => !q || c.name.toLowerCase().includes(q) || String(c.phone || '').includes(q)).sort((a, b) => a.name.localeCompare(b.name));
+  const list = S.customers.filter(c => !q || c.name.toLowerCase().includes(q) || (c.nameBn || '').includes(q) || String(c.phone || '').includes(q)).sort((a, b) => dispName(a).localeCompare(dispName(b)));
   if (!list.length) return `<div class="card">${emptyState('search', t('noMatchTitle'), t('noCustMatch'), '')}</div>`;
   return `<div class="list">${list.map(c => {
     const due = custDue(c);
-    return `<button class="row" data-act="edit-customer" data-id="${c.id}"><div class="avatar">${esc(initials(c.name))}</div>
-      <div class="row-main"><div class="row-title">${esc(c.name)}</div><div class="row-sub">${c.phone ? `<span class="num">${esc(c.phone)}</span>` : ''}<span>${esc(stateName(c.stateCode))}</span>${c.gstin ? `<span>${esc(t('gstin'))}</span>` : ''}</div></div>
+    return `<button class="row" data-act="edit-customer" data-id="${c.id}"><div class="avatar">${esc(initials(dispName(c)))}</div>
+      <div class="row-main"><div class="row-title">${esc(dispName(c))}</div><div class="row-sub">${c.phone ? `<span class="num">${esc(c.phone)}</span>` : ''}<span>${esc(stateName(c.stateCode))}</span>${c.gstin ? `<span>${esc(t('gstin'))}</span>` : ''}</div></div>
       <div class="row-end">${due ? `<span class="amt num">${inr(due)}</span><span class="badge due">${ic('clock', 'ic-s')}${esc(t('st_due'))}</span>` : ''}</div></button>`;
   }).join('')}</div>`;
 }
@@ -1471,6 +1489,7 @@ Views.customers = () => ({
 });
 function customerFields(c, px = 'c') {
   return `${fld({ id: px + '-name', label: t('custName'), value: c.name, attrs: 'autocomplete="off" maxlength="80"' })}
+    ${fld({ id: px + '-namebn', label: t('custNameBn'), value: c.nameBn, opt: true, attrs: 'autocomplete="off" maxlength="80" lang="bn"', hint: t('custNameBnHint') })}
     ${fld({ id: px + '-phone', label: t('phone'), value: c.phone, opt: true, attrs: 'type="tel" inputmode="tel" autocomplete="off" maxlength="16" class="num"', hint: t('phoneHint') })}
     ${fld({ id: px + '-addr', label: t('address'), value: c.address, opt: true, type: 'textarea', attrs: 'rows="2"' })}
     ${hasGST() ? `<div class="grid2 m1" style="margin-top:16px">${fld({ id: px + '-gstin', label: t('gstin'), value: c.gstin, opt: true, attrs: 'autocomplete="off" maxlength="15" style="text-transform:uppercase"' })}
@@ -1489,11 +1508,11 @@ function readCustomer(root, px, { requireName = true } = {}) {
   const pe = C.checkPhone(phone); if (pe) { setErr(px + '-phone', pe, root); ok = false; }
   const ge = C.checkGSTIN(gstin); if (ge) { setErr(px + '-gstin', ge, root); ok = false; }
   if (!ok) return null;
-  return { name, phone: phone ? C.cleanPhone(phone) : '', address: val(px + '-addr', root), gstin, stateCode: val(px + '-state', root) || S.settings.stateCode };
+  return { name, nameBn: val(px + '-namebn', root), phone: phone ? C.cleanPhone(phone) : '', address: val(px + '-addr', root), gstin, stateCode: val(px + '-state', root) || S.settings.stateCode };
 }
 function openCustomer(c, onSaved) {
   const isNew = !c;
-  c = c ? { ...c } : { name: '', phone: '', address: '', gstin: '', stateCode: S.settings.stateCode };
+  c = c ? { ...c } : { name: '', nameBn: '', phone: '', address: '', gstin: '', stateCode: S.settings.stateCode };
   openSheet({
     title: isNew ? t('addCustomer') : t('editCustomer'), body: `<form id="cf" novalidate>${customerFields(c)}</form>`,
     foot: `${isNew ? '' : `<button class="btn btn-danger" data-del style="flex:0 0 auto" aria-label="${esc(t('delete'))}">${ic('trash')}</button>`}
@@ -1512,7 +1531,7 @@ function openCustomer(c, onSaved) {
       const del = r.querySelector('[data-del]');
       del && del.addEventListener('click', async () => {
         sh.close();
-        if (!await confirmBox(t('deleteCustConfirm', { n: c.name }), { ok: t('delete'), danger: true })) return;
+        if (!await confirmBox(t('deleteCustConfirm', { n: dispName(c) }), { ok: t('delete'), danger: true })) return;
         S.customers = S.customers.filter(x => x.id !== c.id); await persist('customers'); toast(t('custDeleted')); render({ keepScroll: true });
       });
     }
@@ -1528,7 +1547,7 @@ function duesGroups() {
     const T = billCalc(b); if (T.balance <= 0) return;
     const c = b.customer;
     const key = c ? (c.id || (c.name + '|' + (c.phone || ''))) : '__walkin';
-    if (!g.has(key)) g.set(key, { name: c?.name || t('walkin'), phone: c?.phone || '', bills: [], total: 0 });
+    if (!g.has(key)) g.set(key, { name: dispName(c) || t('walkin'), phone: c?.phone || '', bills: [], total: 0 });
     const x = g.get(key); x.bills.push(b); x.total += T.balance;
   });
   return [...g.values()].sort((a, b) => b.total - a.total);
@@ -1578,7 +1597,7 @@ Views.more = () => {
 // src/app-bill.js — create / edit bill screen, bill view and bill actions
 function newDraft() {
   return { editId: null, type: hasGST() ? 'gst' : 'plain', custMode: 'walkin', customer: null,
-    newCust: { name: '', phone: '', address: '', gstin: '', stateCode: S.settings.stateCode }, saveCust: true,
+    newCust: { name: '', nameBn: '', phone: '', address: '', gstin: '', stateCode: S.settings.stateCode }, saveCust: true,
     pos: S.settings.stateCode, date: todayStr(), items: [], odType: 'amt', odS: '', delS: '', delGst: 0, packS: '', packGst: 0,
     payMode: 'cash', paidS: '', paidTouched: false, notes: '' };
 }
@@ -1660,8 +1679,8 @@ function custBoxHTML(D) {
   const gst = D.type === 'gst';
   if (D.custMode === 'saved' && D.customer) {
     const c = D.customer;
-    return `<div class="cust-card"><div class="avatar" style="width:44px;height:44px;border-radius:12px;background:var(--brand-soft);color:var(--brand-text);display:grid;place-items:center;font-weight:700">${esc(initials(c.name))}</div>
-      <div class="row-main"><div class="row-title">${esc(c.name)}</div><div class="row-sub">${c.phone ? `<span class="num">${esc(c.phone)}</span>` : ''}<span>${esc(stateName(c.stateCode))}</span>${c.gstin ? `<span class="num">${esc(c.gstin)}</span>` : ''}</div></div>
+    return `<div class="cust-card"><div class="avatar" style="width:44px;height:44px;border-radius:12px;background:var(--brand-soft);color:var(--brand-text);display:grid;place-items:center;font-weight:700">${esc(initials(dispName(c)))}</div>
+      <div class="row-main"><div class="row-title">${esc(dispName(c))}</div><div class="row-sub">${c.phone ? `<span class="num">${esc(c.phone)}</span>` : ''}<span>${esc(stateName(c.stateCode))}</span>${c.gstin ? `<span class="num">${esc(c.gstin)}</span>` : ''}</div></div>
       <button type="button" class="btn btn-quiet" data-act="cust-clear">${esc(t('change'))}</button></div>`;
   }
   if (D.custMode === 'new') {
@@ -1828,9 +1847,9 @@ function bindCustBox() {
     const show = () => {
       const s = q.value.trim().toLowerCase();
       if (!s) { box.hidden = true; q.setAttribute('aria-expanded', 'false'); return; }
-      const m = S.customers.filter(c => c.name.toLowerCase().includes(s) || (c.phone || '').includes(s)).slice(0, 6);
-      box.innerHTML = m.map((c, i) => `<button type="button" role="option" data-act="cust-pick" data-id="${c.id}" class="${i === 0 ? 'hl' : ''}"><span class="avatar" style="width:36px;height:36px;border-radius:10px;background:var(--brand-soft);color:var(--brand-text);display:grid;place-items:center;font-weight:700;flex:none">${esc(initials(c.name))}</span>
-          <span class="s-main"><span class="s-title" style="display:block">${esc(c.name)}</span><span class="s-sub num">${esc(c.phone || stateName(c.stateCode))}</span></span></button>`).join('')
+      const m = S.customers.filter(c => c.name.toLowerCase().includes(s) || (c.nameBn || '').includes(s) || (c.phone || '').includes(s)).slice(0, 6);
+      box.innerHTML = m.map((c, i) => `<button type="button" role="option" data-act="cust-pick" data-id="${c.id}" class="${i === 0 ? 'hl' : ''}"><span class="avatar" style="width:36px;height:36px;border-radius:10px;background:var(--brand-soft);color:var(--brand-text);display:grid;place-items:center;font-weight:700;flex:none">${esc(initials(dispName(c)))}</span>
+          <span class="s-main"><span class="s-title" style="display:block">${esc(dispName(c))}</span><span class="s-sub num">${esc(c.phone || stateName(c.stateCode))}</span></span></button>`).join('')
         + `<button type="button" role="option" data-act="cust-new" class="${m.length ? '' : 'hl'}"><span class="s-main s-add">${ic('plus', 'ic-s')} ${esc(t('addAsNewCustomer', { n: q.value.trim() }))}</span></button>`;
       box.hidden = false; q.setAttribute('aria-expanded', 'true');
     };
@@ -1842,7 +1861,7 @@ function bindCustBox() {
   const nc = $('#nc-box');
   if (nc) {
     bindGstinState(nc, 'nc');
-    const map = { 'nc-name': 'name', 'nc-phone': 'phone', 'nc-addr': 'address', 'nc-gstin': 'gstin', 'nc-state': 'stateCode' };
+    const map = { 'nc-name': 'name', 'nc-namebn': 'nameBn', 'nc-phone': 'phone', 'nc-addr': 'address', 'nc-gstin': 'gstin', 'nc-state': 'stateCode' };
     const sync = () => {
       Object.entries(map).forEach(([id, k]) => { const el = $('#' + id); if (el) D.newCust[k] = k === 'gstin' ? el.value.trim().toUpperCase() : el.value; });
       if (D.type === 'gst' && $('#nb-pos') && D.newCust.stateCode && $('#nb-pos').value !== D.newCust.stateCode) { $('#nb-pos').value = D.newCust.stateCode; D.pos = D.newCust.stateCode; $('#pos-hint').textContent = D.pos === S.settings.stateCode ? t('posSame') : t('posOther'); }
@@ -1859,7 +1878,7 @@ function refreshCust() {
 }
 ACT['cust-pick'] = el => {
   const c = S.customers.find(x => x.id === el.dataset.id), D = S.draft;
-  D.customer = { id: c.id, name: c.name, phone: c.phone || '', address: c.address || '', gstin: c.gstin || '', stateCode: c.stateCode || S.settings.stateCode };
+  D.customer = { id: c.id, name: c.name, nameBn: c.nameBn || '', phone: c.phone || '', address: c.address || '', gstin: c.gstin || '', stateCode: c.stateCode || S.settings.stateCode };
   D.custMode = 'saved'; D.pos = D.customer.stateCode;
   refreshCust();
 };
@@ -2056,6 +2075,7 @@ Views.bill = id => {
       ${st !== 'cancelled' ? `<a class="btn btn-ghost" href="#edit/${b.id}">${ic('pencil', 'ic-s')}${esc(t('edit'))}</a>` : ''}
       <button class="btn btn-ghost" data-act="bv-dup" data-id="${b.id}">${ic('copy', 'ic-s')}${esc(t('duplicate'))}</button>
       ${st !== 'cancelled' ? `<button class="btn btn-danger" data-act="bv-cancel" data-id="${b.id}">${ic('ban', 'ic-s')}${esc(t('cancelBill'))}</button>` : ''}
+      <button class="btn btn-danger" data-act="bv-delete" data-id="${b.id}">${ic('trash', 'ic-s')}${esc(t('deleteBill'))}</button>
     </div>
     ${(b.payments || []).length ? `<div style="margin-top:16px"><h3 style="margin-bottom:6px">${esc(t('payments'))}</h3><div class="sum-rows">
       ${b.paid ? `<div class="sum-row"><span>${fmtDate(b.date)}   ${esc(payLabel(b.payMode))}</span><b class="num">${inr(b.paid)}</b></div>` : ''}
@@ -2091,6 +2111,19 @@ ACT['bv-cancel'] = async el => {
   b.status = 'cancelled'; b.cancelledAt = Date.now(); b.updatedAt = Date.now();
   applyStock(b.items, +1);
   await persist('bills', 'products'); toast(t('billCancelled')); render({ keepScroll: true });
+};
+ACT['bv-delete'] = async el => {
+  const b = S.bills.find(x => x.id === el.dataset.id); if (!b) return;
+  const live = b.status !== 'cancelled';   // a cancelled bill already gave its stock back
+  if (!await confirmBox(t(live ? 'deleteBillConfirmStock' : 'deleteBillConfirm', { n: b.no }), { ok: t('deleteBill'), danger: true })) return;
+  if (live) applyStock(b.items, +1);
+  S.bills = S.bills.filter(x => x.id !== b.id);
+  // if this was the newest number, give it back so the next bill reuses it (no gap in numbering)
+  const s = S.settings, last = s.prefix + String((s.nextNo | 0) - 1).padStart(4, '0');
+  if (b.no === last && (s.nextNo | 0) > 1) s.nextNo = (s.nextNo | 0) - 1;
+  // drop an unsaved edit of this bill
+  if (S.draft && S.draft.editId === b.id) { S.draft = null; Store.set('draft', null); }
+  await persist('bills', 'products', 'settings'); toast(t('billDeleted')); go('bills');
 };
 ACT['record-pay'] = el => {
   const b = S.bills.find(x => x.id === el.dataset.id), T = billCalc(b);
@@ -2202,7 +2235,7 @@ function invPaper(b, fmt, lang) {
         <tr><td>${L('invoiceNo')}</td><td>${esc(b.no)}</td></tr><tr><td>${L('date')}</td><td>${fmtDate(b.date)}</td></tr>
         ${gst ? `<tr><td>${L('placeOfSupply')}</td><td>${esc(stateName(b.pos))} (${esc(b.pos)})</td></tr>` : ''}</table></div></div>
     <div class="party"><div><div class="lab">${L('billTo')}</div>
-      ${c ? `<b>${esc(c.name)}</b>${c.address ? `<p>${esc(c.address).replace(/\n/g, ', ')}</p>` : ''}${c.phone ? `<p>${L('phone')}: ${esc(c.phone)}</p>` : ''}
+      ${c ? `<b>${esc(dispName(c, lang))}</b>${c.address ? `<p>${esc(c.address).replace(/\n/g, ', ')}</p>` : ''}${c.phone ? `<p>${L('phone')}: ${esc(c.phone)}</p>` : ''}
         ${gst && c.gstin ? `<p><b>${L('gstin')}: ${esc(c.gstin)}</b></p>` : ''}${gst && c.stateCode ? `<p>${L('state')}: ${esc(stateName(c.stateCode))} (${esc(c.stateCode)})</p>` : ''}` : `<b>${L('walkin')}</b>`}</div></div>
     <table class="items"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>
     <div class="bottom"><div class="b-left">
@@ -2247,7 +2280,7 @@ function invThermal(b, fmt, lang) {
     <div class="dash"></div>
     ${kv(L('invoiceNo'), esc(b.no))}${kv(L('date'), fmtDate(b.date))}
     ${gst ? kv(L('placeOfSupply'), esc(stateName(b.pos))) : ''}
-    ${kv(L('billTo'), c ? esc(c.name) : L('walkin'))}${c && c.phone ? kv(L('phone'), esc(c.phone)) : ''}${gst && c && c.gstin ? kv(L('gstin'), esc(c.gstin)) : ''}
+    ${kv(L('billTo'), c ? esc(dispName(c, lang)) : L('walkin'))}${c && c.phone ? kv(L('phone'), esc(c.phone)) : ''}${gst && c && c.gstin ? kv(L('gstin'), esc(c.gstin)) : ''}
     <div class="dash"></div>${items}<div class="dash"></div>
     ${charges}${tot}
     <div class="kvr gt"><span>${L('grandTotal')}</span><span>₹${m(T.grand)}</span></div>
@@ -2786,8 +2819,8 @@ function loadSamples() {
     P('Mustard Oil', '1514', 'litre', 180, 5, false, null),
     P('Mobile Back Cover', '3926', 'pcs', 150, 18, false, 30, 5));
   S.customers.push(
-    { id: uid(), sample: true, name: 'Rahul Sharma', phone: '9830012345', address: '12 Lake Road, Kolkata', gstin: '', stateCode: '19' },
-    { id: uid(), sample: true, name: 'Sen Hardware Traders', phone: '9431054321', address: 'Station Road, Patna', gstin: '10AAKFS4321M1ZA', stateCode: '10' });
+    { id: uid(), sample: true, name: 'Rahul Sharma', nameBn: 'রাহুল শর্মা', phone: '9830012345', address: '12 Lake Road, Kolkata', gstin: '', stateCode: '19' },
+    { id: uid(), sample: true, name: 'Sen Hardware Traders', nameBn: 'সেন হার্ডওয়্যার ট্রেডার্স', phone: '9431054321', address: 'Station Road, Patna', gstin: '10AAKFS4321M1ZA', stateCode: '10' });
   S.settings.sampleLoaded = true;
 }
 
