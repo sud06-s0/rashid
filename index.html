@@ -315,6 +315,7 @@ html[data-theme="dark"] .hero-date { background: rgba(0,0,0,.14); }
 .bv-tools > div { flex: 1 1 240px; }
 .preview { background: var(--surface-2); border-radius: 16px; padding: 16px; overflow: hidden; border: 1px solid var(--line); }
 .preview-stage { position: relative; margin: 0 auto; }
+.install-steps { margin: 0; padding-left: 22px; display: grid; gap: 10px; font-size: 16px; line-height: 1.5; }
 .preview-stage > .inv { position: absolute; top: 0; left: 0; transform-origin: 0 0; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
 /* preview only: show the real page — same margins as print/PDF (A4 10mm ≈ 38px, A5 8mm ≈ 30px) and the full page height.
    content-box keeps the bill itself at its print width (718px / 499px); print and PDF don't use .preview-stage, so they are unchanged. */
@@ -754,6 +755,13 @@ const I18N = {
     folderPaused: 'Paused', folderNeedsOk: 'Allow access to your backup folder', folderNeedsOkText: 'The browser needs your OK again to keep saving to "{n}".', folderAllow: 'Allow access',
     folderResumed: 'Saving to folder again', folderConnected: 'Backups will be saved in "{n}"', folderFailed: 'Could not save to that folder. Try another folder.', folderSetup: 'Back up automatically',
     folderUnsupported: 'This browser cannot save to a folder (iPhone and Safari). Tap Back up now once a day and keep the file in Files, Google Drive or WhatsApp. The app reminds you each day.',
+    installTitle: 'Install Rasid on your phone', installText: 'Open it from your home screen like a normal app — works without internet.', installBtn: 'Install app', installOk: 'Got it',
+    installAfter: 'After this, open Rasid from the icon on your home screen.',
+    installIos1: 'Tap the Share button (square with an arrow) at the bottom of Safari.', installIos2: 'Scroll down and tap “Add to Home Screen”.', installIos3: 'Tap “Add” at the top right.',
+    installIosOther: 'On iPhone, open this page in Safari, then tap Share → “Add to Home Screen”.',
+    installSam1: 'Tap the ☰ menu at the bottom right.', installSam2: 'Tap “Add page to” → “Home screen”.',
+    installFf1: 'Tap the ⋮ menu.', installFf2: 'Tap “Add app to Home screen”.',
+    installChrome1: 'Tap the ⋮ menu at the top right.', installChrome2: 'Tap “Add to Home screen” or “Install app”, then “Install”.',
     haveBackup: 'Have a backup file?', haveBackupText: 'If your data was lost, restore it from rasid-data.json or a dated Rasid-backup file.', restoreFromFile: 'Restore from backup',
     restoreConfirmEmpty: 'Restore the backup from {d}? Bills in it: {n}.',
     nav_home: 'Home', nav_new: 'New Bill', nav_bills: 'Bills', nav_items: 'Items', nav_more: 'More', nav_customers: 'Customers', nav_dues: 'Dues', nav_reports: 'Reports', nav_settings: 'Settings',
@@ -839,6 +847,13 @@ const I18N = {
     folderPaused: 'থেমে আছে', folderNeedsOk: 'ব্যাকআপ ফোল্ডারের অনুমতি দিন', folderNeedsOkText: '"{n}" ফোল্ডারে সেভ চালিয়ে যেতে ব্রাউজার আবার আপনার অনুমতি চাইছে।', folderAllow: 'অনুমতি দিন',
     folderResumed: 'আবার ফোল্ডারে সেভ হচ্ছে', folderConnected: 'ব্যাকআপ "{n}" ফোল্ডারে সেভ হবে', folderFailed: 'ওই ফোল্ডারে সেভ করা গেল না। অন্য ফোল্ডার বাছুন।', folderSetup: 'নিজে থেকে ব্যাকআপ',
     folderUnsupported: 'এই ব্রাউজার ফোল্ডারে সেভ করতে পারে না (iPhone ও Safari)। দিনে একবার "এখনই ব্যাকআপ নিন" চাপুন আর ফাইলটি Files, Google Drive বা হোয়াটসঅ্যাপে রাখুন। অ্যাপ প্রতিদিন মনে করিয়ে দেবে।',
+    installTitle: 'ফোনে রসিদ অ্যাপ ইনস্টল করুন', installText: 'হোম স্ক্রিন থেকে সাধারণ অ্যাপের মতো খুলুন — ইন্টারনেট ছাড়াও চলে।', installBtn: 'অ্যাপ ইনস্টল করুন', installOk: 'বুঝেছি',
+    installAfter: 'এরপর হোম স্ক্রিনের আইকন থেকে রসিদ খুলুন।',
+    installIos1: 'Safari-র নিচে শেয়ার বোতামে (তীর চিহ্ন দেওয়া চৌকো) চাপুন।', installIos2: 'একটু নিচে নেমে “Add to Home Screen” চাপুন।', installIos3: 'ওপরে ডানদিকে “Add” চাপুন।',
+    installIosOther: 'আইফোনে এই পেজটা Safari-তে খুলুন, তারপর শেয়ার → “Add to Home Screen” চাপুন।',
+    installSam1: 'নিচে ডানদিকে ☰ মেনুতে চাপুন।', installSam2: '“Add page to” → “Home screen” চাপুন।',
+    installFf1: '⋮ মেনুতে চাপুন।', installFf2: '“Add app to Home screen” চাপুন।',
+    installChrome1: 'ওপরে ডানদিকে ⋮ মেনুতে চাপুন।', installChrome2: '“Add to Home screen” বা “Install app” চাপুন, তারপর “Install”।',
     haveBackup: 'ব্যাকআপ ফাইল আছে?', haveBackupText: 'ডেটা হারিয়ে গেলে rasid-data.json বা তারিখ দেওয়া Rasid-backup ফাইল থেকে ফিরিয়ে আনুন।', restoreFromFile: 'ব্যাকআপ থেকে ফেরান',
     restoreConfirmEmpty: '{d} তারিখের ব্যাকআপ ({n}টি বিল) ফিরিয়ে আনবেন?',
     nav_home: 'হোম', nav_new: 'নতুন বিল', nav_bills: 'বিল', nav_items: 'পণ্য', nav_more: 'আরও', nav_customers: 'ক্রেতা', nav_dues: 'বাকি', nav_reports: 'রিপোর্ট', nav_settings: 'সেটিংস',
@@ -1276,6 +1291,39 @@ function billRow(b) {
 function emptyState(icon, title, text, btn) {
   return `<div class="empty"><div class="em-ic">${ic(icon)}</div><h2>${esc(title)}</h2><p>${esc(text)}</p>${btn || ''}</div>`;
 }
+// ---- "Install app" button: phones only, hidden once the app runs from the home screen ----
+let installEvt = null;   // Chrome / Edge / Samsung on Android give us this event to show the real install popup
+// no re-render here: it would wipe what the user is typing in the setup form; just remove the banner
+const hideInstall = () => document.querySelectorAll('[data-install]').forEach(el => el.remove());
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
+window.addEventListener('appinstalled', () => { installEvt = null; hideInstall(); });
+const UA = navigator.userAgent;
+const isMobile = () => isIOS() || /Android|Mobile/i.test(UA);
+const isInstalled = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: minimal-ui)').matches || navigator.standalone === true;
+function installBanner() {
+  if (!isMobile() || isInstalled()) return '';
+  return `<div class="banner info" data-install>${ic('download')}<div class="b-body"><b>${esc(t('installTitle'))}</b><p>${esc(t('installText'))}</p>
+    <div class="b-act"><button class="btn btn-primary" data-act="install-app">${ic('download', 'ic-s')}${esc(t('installBtn'))}</button></div></div></div>`;
+}
+ACT['install-app'] = async () => {
+  if (installEvt) {   // real install popup
+    const e = installEvt; installEvt = null;
+    e.prompt();
+    try { const r = await e.userChoice; if (r && r.outcome === 'accepted') hideInstall(); } catch (_) {}
+    return;
+  }
+  // no popup available (iPhone, Firefox, or browser not ready yet): show the steps for this browser
+  const steps = isIOS()
+    ? (/CriOS|FxiOS|EdgiOS/.test(UA) ? ['installIosOther'] : ['installIos1', 'installIos2', 'installIos3'])
+    : /SamsungBrowser/.test(UA) ? ['installSam1', 'installSam2']
+    : /Firefox/.test(UA) ? ['installFf1', 'installFf2']
+    : ['installChrome1', 'installChrome2'];
+  openSheet({
+    title: t('installTitle'),
+    body: `<ol class="install-steps">${steps.map(k => `<li>${esc(t(k))}</li>`).join('')}</ol><p class="small muted" style="margin-top:12px">${esc(t('installAfter'))}</p>`,
+    foot: `<button class="btn btn-primary btn-block" data-close>${esc(t('installOk'))}</button>`
+  });
+};
 function sampleBanner() {
   if (!hasSamples()) return '';
   return `<div class="banner info">${ic('info')}<div class="b-body"><b>${esc(t('sampleTitle'))}</b><p>${esc(t('sampleText'))}</p>
@@ -1299,6 +1347,7 @@ Views.home = () => {
       <a class="stat card" href="#dues"><span class="stat-label">${ic('wallet', 'ic-s')}${esc(t('totalDues'))}</span><span class="stat-val num">${inr(st.dues)}</span>
         ${st.dueCount ? `<span class="badge due">${ic('clock', 'ic-s')}${esc(t('billsCount', { n: st.dueCount }))}</span>` : `<span class="badge ok">${ic('check', 'ic-s')}${esc(t('noDues'))}</span>`}</a>
     </div>
+    ${installBanner()}
     ${backupBanner()}
     ${low.length ? `<div class="card"><div class="card-t"><h2>${esc(t('lowStock'))}</h2><a class="link" href="#items">${esc(t('seeItems'))}</a></div>
       <div class="sum-rows">${low.slice(0, 5).map(p => `<div class="sum-row"><span>${esc(p.name)}</span><span class="badge warn">${ic('alert', 'ic-s')}${esc(t('leftQty', { q: C.qtyStr(p.stock), u: unitLabel(p.unit) }))}</span></div>`).join('')}</div></div>` : ''}
@@ -2757,6 +2806,7 @@ Views.setup = () => ({
   body: `<main class="setup-main"><div class="setup-hero">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div class="logo-big">${brandGlyph(30)}</div><div style="width:200px">${langSeg()}</div></div>
       <h1>${esc(t('setupTitle'))}</h1><p>${esc(t('setupText'))}</p>
+      ${installBanner() ? `<div style="margin-top:16px" data-install>${installBanner()}</div>` : ''}
       <div class="banner info" style="margin-top:16px">${ic('upload')}<div class="b-body"><b>${esc(t('haveBackup'))}</b><p>${esc(t('haveBackupText'))}</p>
         <div class="b-act"><button class="btn btn-ghost" data-act="restore">${ic('upload', 'ic-s')}${esc(t('restoreFromFile'))}</button></div></div></div></div>
     <div style="margin-top:20px">${shopFormHTML(true)}</div></main>`,
